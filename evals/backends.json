@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "default": "agy-direct-low",
+  "backends": [
+    {
+      "id": "agy-direct-low",
+      "kind": "antigravity-direct",
+      "base_url": "https://daily-cloudcode-pa.googleapis.com/v1internal",
+      "model": "gemini-3.8-flash-low",
+      "project": "aicode-consumers",
+      "auth_env": "AINOVEL_BACKEND_API_KEY",
+      "timeout": 900,
+      "health_path": "/v1internal:loadCodeAssist"
+    }
+  ],
+  "harness": {
+    "provider": "bridge",
+    "model": "gemini-3.8-flash-low",
+    "bridge_url": "http://127.0.0.1:18082/v1"
+  }
+}
