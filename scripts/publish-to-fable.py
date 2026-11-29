@@ -26,8 +26,16 @@ def slugify(title):
     text = unicodedata.normalize("NFKD", title)
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = text.replace("đ", "d").replace("Đ", "D")
-    text = re.sub(r"[^a-zA-Z0-9]+", "-", text.encode("ascii", "ignore").decode("ascii"))
-    return text.strip("-").lower()
+    ascii_slug = re.sub(r"[^a-zA-Z0-9]+", "-", text.encode("ascii", "ignore").decode("ascii"))
+    slug = ascii_slug.strip("-").lower()
+    if slug:
+        return slug
+    # ASCII stripping emptied the slug for non-Latin titles (e.g. 草芥寻凶).
+    # Keep Unicode word characters so CJK titles yield a readable, deterministic
+    # slug; non-word runs become separators. Last resort: URL-safe UTF-8 hex,
+    # which never empties for a non-empty title.
+    slug = re.sub(r"[^\w]+", "-", text, flags=re.UNICODE).strip("-").lower()
+    return slug or title.encode("utf-8").hex()
 
 
 def load_json(path):
